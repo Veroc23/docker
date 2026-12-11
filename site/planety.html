@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Планеты Солнечной системы</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        max-width: 860px;
+        margin: 30px auto;
+        padding: 0 18px;
+        color: #e8e8f0;
+        background: radial-gradient(circle at 50% -10%, #1b2a4a 0%, #0b1022 45%, #05070f 100%);
+        min-height: 100vh;
+    }
+    h1 { text-align: center; color: #ffd97a; text-shadow: 0 0 18px rgba(255,200,80,.35); }
+    h2 { color: #9fc3ff; }
+    .intro {
+        background: rgba(255,255,255,.06);
+        border-left: 4px solid #ffd97a;
+        padding: 14px 16px;
+        border-radius: 6px;
+        margin: 20px 0;
+    }
+    /* ---------- ОРБИТАЛЬНАЯ СЦЕНА ---------- */
+    .solar {
+        position: relative;
+        width: 100%;
+        max-width: 640px;
+        aspect-ratio: 1 / 1;
+        margin: 0 auto 30px;
+    }
+    .sun-wrap {
+        position: absolute; left: 50%; top: 50%;
+        width: 13%; aspect-ratio: 1/1;
+        transform: translate(-50%, -50%);
+        z-index: 5;
+    }
+    .sun-wrap img {
+        width: 100%; height: 100%;
+        border-radius: 50%;
+        box-shadow: 0 0 40px 12px rgba(255,180,50,.55);
+        animation: sunPulse 4s ease-in-out infinite;
+    }
+    @keyframes sunPulse {
+        0%,100% { box-shadow: 0 0 40px 12px rgba(255,180,50,.55); }
+        50%     { box-shadow: 0 0 55px 20px rgba(255,180,50,.75); }
+    }
+    .orbit {
+        position: absolute; left: 50%; top: 50%;
+        border: 1px dashed rgba(255,255,255,.18);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        animation: spin linear infinite;
+    }
+    @keyframes spin { from { transform: translate(-50%,-50%) rotate(0deg); }
+                      to   { transform: translate(-50%,-50%) rotate(360deg); } }
+    .planet-holder {
+        position: absolute; left: 50%; top: 0;
+        width: 9%; aspect-ratio: 1/1;
+        transform: translate(-50%, -50%);
+        animation: counterspin linear infinite;
+    }
+    @keyframes counterspin { from { transform: translate(-50%,-50%) rotate(0deg); }
+                             to   { transform: translate(-50%,-50%) rotate(-360deg); } }
+    .planet-holder img {
+        width: 100%; height: 100%;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: transform .3s;
+    }
+    .planet-holder img:hover { transform: scale(1.25); }
+    /* ---------- КАРТОЧКИ ---------- */
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+        margin-top: 20px;
+    }
+    .card {
+        background: rgba(255,255,255,.07);
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 12px;
+        padding: 18px;
+        scroll-margin-top: 20px;
+    }
+    .card h3 { margin: 0 0 4px; color: #ffd97a; }
+    .card .imgbox {
+        width: 130px; height: 130px;
+        margin: 0 auto 12px;
+        perspective: 400px;
+    }
+    .card .imgbox img {
+        width: 100%; height: 100%;
+        border-radius: 50%;
+        animation: rotateY 9s linear infinite;
+    }
+    @keyframes rotateY {
+        from { transform: rotateY(0deg); }
+        to   { transform: rotateY(360deg); }
+    }
+    .facts { margin: 8px 0 0; padding-left: 18px; font-size: .95em; }
+    .facts li { margin: 4px 0; }
+    .footer { text-align: center; margin-top: 40px; color: #9aa; font-size: .9em; }
+    @media (prefers-reduced-motion: reduce) {
+        .orbit, .planet-holder, .card .imgbox img, .sun-wrap img { animation: none; }
+    }
+</style>
+</head>
+<body>
+
+<h1>&#9728; Планеты Солнечной системы</h1>
+
+<div class="intro">
+    <p>Солнечная система — это Солнце и восемь планет, которые вращаются вокруг него.
+    Ниже — живая модель: понаблюдайте, как планеты кружат по орбитам (внутренние — быстрее,
+    внешние — медленнее, как и в реальности, только ускоренно в миллионы раз 🙂),
+    а затем кликните по любой планете, чтобы прочитать о ней.</p>
+</div>
+
+<div class="solar" id="solar"></div>
+
+<h2>Кратко о каждой планете</h2>
+<div class="cards" id="cards"></div>
+
+<div class="footer">Солнечная система &#183; наглядная модель &#183; 2026</div>
+
+<script>
+const P = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+const W = "?width=300";
+const planets = [
+  { id:"mercury", name:"Меркурий", orbit:16, dur:6,
+    img:"Mercury in color - Prockter07-edit1.jpg",
+    info:"Самая маленькая и близкая к Солнцу планета. Год длится всего 88 земных суток.",
+    facts:["Диаметр: 4 879 км","Год: 88 суток","Температура: от −180 до +430 °C","Спутников нет"] },
+  { id:"venus", name:"Венера", orbit:24, dur:9,
+    img:"Venus globe.jpg",
+    info:"Самая горячая планета: плотная атмосфера из углекислого газа создаёт мощный парниковый эффект.",
+    facts:["Диаметр: 12 104 км","Год: 225 суток","Температура: около +465 °C","Вращается «наоборот»"] },
+  { id:"earth", name:"Земля", orbit:32, dur:13,
+    img:"The Earth seen from Apollo 17.jpg",
+    info:"Наш дом и единственная известная планета, где есть жизнь. 71% поверхности — океан.",
+    facts:["Диаметр: 12 742 км","Год: 365 суток","1 естественный спутник — Луна","Единственная планета с жидкой водой на поверхности"] },
+  { id:"mars", name:"Марс", orbit:40, dur:18,
+    img:"OSIRIS Mars true color.jpg",
+    info:"Красная планета: цвет придают оксиды железа в грунте. Главная цель будущих пилотируемых полётов.",
+    facts:["Диаметр: 6 779 км","Год: 687 суток","Спутники: Фобос и Деймос","Самая высокая гора системы — Олимп, ~22 км"] },
+  { id:"jupiter", name:"Юпитер", orbit:50, dur:28,
+    img:"Jupiter and its shrunken Great Red Spot.jpg",
+    info:"Гигант Солнечной системы: тяжелее всех остальных планет вместе взятых. Большое красное пятно — шторм размером с Землю.",
+    facts:["Диаметр: 139 820 км","Год: почти 12 лет","Известных спутников: 95","Сутки: всего около 10 часов"] },
+  { id:"saturn", name:"Сатурн", orbit:60, dur:40,
+    img:"Saturn during Equinox.jpg",
+    info:"Владелец самых знаменитых колец из льда и камня. Самая «лёгкая» планета — он бы плавал в воде, найдись достаточно большой бассейн.",
+    facts:["Диаметр: 116 460 км","Год: почти 30 лет","Известных спутников: 146","Плотность меньше воды"] },
+  { id:"uranus", name:"Уран", orbit:70, dur:55,
+    img:"Uranus2.jpg",
+    info:"Ледяной гигант бирюзового цвета из-за метана в атмосфере. Уникален: вращается «лёжа на боку».",
+    facts:["Диаметр: 50 724 км","Год: 84 года","Спутников: 28","Ось наклонена почти на 98°"] },
+  { id:"neptune", name:"Нептун", orbit:80, dur:75,
+    img:"Neptune - Voyager 2 (29347974545) flatten crop.jpg",
+    info:"Самая далёкая и самая ветреная планета: скорости ветра достигают 2 100 км/ч.",
+    facts:["Диаметр: 49 244 км","Год: почти 165 лет","Спутников: 16","Открыт «на кончике пера» — по расчётам"] }
+];
+
+// строим орбитальную сцену
+const solar = document.getElementById("solar");
+const sunWrap = document.createElement("div");
+sunWrap.className = "sun-wrap";
+sunWrap.innerHTML = '<img src="' + P + encodeURIComponent("The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg") + '" alt="Солнце">';
+solar.appendChild(sunWrap);
+
+planets.forEach(p => {
+  const o = document.createElement("div");
+  o.className = "orbit";
+  o.style.width = o.style.height = p.orbit + "%";
+  o.style.animationDuration = p.dur + "s";
+  const ph = document.createElement("div");
+  ph.className = "planet-holder";
+  ph.style.animationDuration = p.dur + "s";
+  ph.innerHTML = '<img src="' + P + encodeURIComponent(p.img) + W + '" alt="' + p.name +
+                 '" title="' + p.name + '" onclick="document.getElementById('card-' + p.id + '').scrollIntoView({behavior:'smooth'})">';
+  o.appendChild(ph);
+  solar.appendChild(o);
+});
+
+// карточки
+const cards = document.getElementById("cards");
+planets.forEach(p => {
+  const c = document.createElement("div");
+  c.className = "card";
+  c.id = "card-" + p.id;
+  c.innerHTML = '<h3>' + p.name + '</h3>' +
+    '<div class="imgbox"><img src="' + P + encodeURIComponent(p.img) + W + '" alt="' + p.name + '"></div>' +
+    '<p>' + p.info + '</p>' +
+    '<ul class="facts">' + p.facts.map(f => '<li>' + f + '</li>').join("") + '</ul>';
+  cards.appendChild(c);
+});
+</script>
+
+</body>
+</html>
