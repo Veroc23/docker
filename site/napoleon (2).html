@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Торт «Наполеон»</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #333;
+            background: #fffef5;
+        }
+        h1 {
+            color: #8B4513;
+            border-bottom: 3px solid #d2691e;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #A0522D;
+            margin-top: 30px;
+        }
+        .info {
+            background: #ffe4e1;
+            padding: 15px;
+            border-left: 4px solid #d2691e;
+            margin-bottom: 20px;
+        }
+        ul, ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .step {
+            margin: 12px 0;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        .note {
+            font-size: 0.9em;
+            color: #555;
+            margin-top: 20px;
+        }
+
+        /* ===== Движущиеся ингредиенты ===== */
+        .ingredients-row {
+            display: flex;
+            justify-content: center;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+        .ingredient {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.85em;
+            color: #6b4226;
+            animation: bob 2.6s ease-in-out infinite;
+        }
+        .ingredient .emoji {
+            font-size: 44px;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+        }
+        @keyframes bob {
+            0%   { transform: translateY(0)    rotate(-3deg); }
+            50%  { transform: translateY(-12px) rotate(3deg); }
+            100% { transform: translateY(0)    rotate(-3deg); }
+        }
+
+        /* ===== Торт в разобранном виде ===== */
+        .cake-scene {
+            background: linear-gradient(#fdf6ec, #f7e8d0);
+            border-radius: 10px;
+            padding: 30px 10px 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .cake {
+            position: relative;
+            height: 340px;
+            width: 320px;
+            margin: 0 auto;
+        }
+        .layer {
+            position: absolute;
+            left: 50%;
+            border-radius: 4px;
+            transition: transform 1.2s cubic-bezier(.34,1.56,.64,1), opacity 1.2s ease;
+            transform: translateX(-50%);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+        .layer-label {
+            position: absolute;
+            left: -10px;
+            font-size: 0.78em;
+            color: #6b4226;
+            opacity: 0;
+            transition: opacity 0.6s ease 0.9s;
+            white-space: nowrap;
+        }
+        /* слои снизу вверх: блюдо, крем, коржи, крем, коржи, крем, крошка */
+        #l-plate  { bottom: 0;    width: 300px; height: 22px; background: #7ba7c9; border-radius: 50% 50% 6px 6px / 60% 60% 6px 6px; }
+        #l-cream3 { bottom: 20px; width: 280px; height: 18px; background: #f9e8b0; }
+        #l-crust2 { bottom: 36px; width: 288px; height: 26px; background: repeating-linear-gradient(#d9a55f 0 4px, #c98f45 4px 7px); }
+        #l-cream2 { bottom: 60px; width: 280px; height: 18px; background: #f9e8b0; }
+        #l-crust1 { bottom: 76px; width: 288px; height: 26px; background: repeating-linear-gradient(#d9a55f 0 4px, #c98f45 4px 7px); }
+        #l-cream1 { bottom: 100px;width: 280px; height: 18px; background: #f9e8b0; }
+        #l-top    { bottom: 116px;width: 288px; height: 26px; background: repeating-linear-gradient(#d9a55f 0 4px, #c98f45 4px 7px); }
+        #l-crumb  { bottom: 140px;width: 280px; height: 8px;  background: radial-gradient(circle, #e0b878 1.5px, transparent 1.5px); background-size: 9px 5px; }
+        .cake.exploded #l-plate  { transform: translate(-50%, 25px); }
+        .cake.exploded #l-cream3 { transform: translate(-50%, -8px) rotate(-2deg); }
+        .cake.exploded #l-crust2 { transform: translate(-50%, -60px) rotate(1deg); }
+        .cake.exploded #l-cream2 { transform: translate(-50%, -110px) rotate(-1deg); }
+        .cake.exploded #l-crust1 { transform: translate(-50%, -170px) rotate(2deg); }
+        .cake.exploded #l-cream1 { transform: translate(-50%, -240px) rotate(-1deg); }
+        .cake.exploded #l-top    { transform: translate(-50%, -320px) rotate(1deg); }
+        .cake.exploded #l-crumb  { transform: translate(-50%, -410px); }
+        .cake.exploded .layer-label { opacity: 1; }
+        .explode-btn {
+            margin: 18px 0 10px;
+            padding: 10px 22px;
+            font-size: 1em;
+            color: #fff;
+            background: #d2691e;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .explode-btn:hover { background: #b85c16; }
+
+        /* ===== Финальная фотография ===== */
+        .final-photo {
+            text-align: center;
+            margin: 35px 0 15px;
+        }
+        .final-photo img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            border: 6px solid #fff;
+        }
+        .final-photo figcaption {
+            font-size: 0.85em;
+            color: #777;
+            margin-top: 8px;
+        }
+        .final-photo .bon-appetit {
+            font-size: 1.2em;
+            color: #A0522D;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Торт «Наполеон»</h1>
+
+    <div class="info">
+        <p>«Наполеон» — это многослойный десерт: тонкие коржи из слоёного теста прослоены заварным (или масляным) кремом. В России это адаптация французского «мильфёй» (mille-feuille, «тысяча листов»). Ключевое отличие: «Наполеон» специально оставляют для длительной пропитки — в итоге он получается мягким и нежным, а не хрустящим.</p>
+        <p>Одна из популярных версий: в 1912 году кондитеры в Российской империи создали десерт к 100-летию победы над Наполеоном Бонапартом. Треугольные коржи напоминали треуголку, а крошка сверху — снег.</p>
+    </div>
+
+    <h2>Ингредиенты</h2>
+
+    <div class="ingredients-row">
+        <div class="ingredient" style="animation-delay: 0s;">
+            <span class="emoji">🌾</span>Мука — 500 г
+        </div>
+        <div class="ingredient" style="animation-delay: 0.3s;">
+            <span class="emoji">🧈</span>Масло — 300 г
+        </div>
+        <div class="ingredient" style="animation-delay: 0.6s;">
+            <span class="emoji">🥚</span>Яйца — 4 шт.
+        </div>
+        <div class="ingredient" style="animation-delay: 0.9s;">
+            <span class="emoji">🥛</span>Молоко — 1 л
+        </div>
+        <div class="ingredient" style="animation-delay: 1.2s;">
+            <span class="emoji">🍬</span>Сахар — 250 г
+        </div>
+        <div class="ingredient" style="animation-delay: 1.5s;">
+            <span class="emoji">🍦</span>Ванильный сахар
+        </div>
+    </div>
+
+    <p><strong>Для коржей:</strong></p>
+    <ul>
+        <li>Мука пшеничная — 500 г</li>
+        <li>Сливочное масло (холодное, 82,5 %) — 300 г</li>
+        <li>Яйцо — 1 шт.</li>
+        <li>Ледяная вода — 150 мл</li>
+        <li>Соль — ½ ч. л.</li>
+    </ul>
+    <p><strong>Для заварного крема:</strong></p>
+    <ul>
+        <li>Молоко — 1 л</li>
+        <li>Сахар — 250 г</li>
+        <li>Яйца — 3 шт.</li>
+        <li>Мука — 4 ст. л.</li>
+        <li>Сливочное масло (размягчённое) — 200 г</li>
+        <li>Ванильный сахар — 1 пакетик</li>
+    </ul>
+    <p>Выход: примерно 10–12 коржей, торт на 10–12 порций. Время с учётом пропитки — около суток.</p>
+
+    <h2>Рецепт</h2>
+
+    <h3>Коржи</h3>
+    <div class="step">
+        <strong>1.</strong> Натрите холодное масло на тёрке и смешайте с мукой до состояния крупной крошки. Добавьте соль и яйцо, влейте ледяную воду. Быстро замесите тесто (не перегревайте его руками). Соберите в шар, заверните в плёнку и уберите в холодильник на 1–2 часа.
+    </div>
+    <div class="step">
+        <strong>2.</strong> Разделите тесто на 8–10 частей. Каждую очень тонко раскатайте (примерно 1–2 мм). Наколите вилкой. Выпекайте при 200 °C по 5–7 минут до золотистого цвета. Коржи хрупкие — обращайтесь с ними аккуратно.
+    </div>
+    <div class="step">
+        <strong>3.</strong> Обрезки тоже запеките и измельчите в крошку (можно в блендере). Она понадобится для обсыпки.
+    </div>
+
+    <h3>Крем</h3>
+    <div class="step">
+        <strong>4.</strong> Смешайте яйца, сахар и муку. Тонкой струйкой влейте часть молока, постоянно помешивая, чтобы не было комочков. Затем влейте остальное молоко.
+    </div>
+    <div class="step">
+        <strong>5.</strong> Поставьте смесь на слабый огонь и, непрерывно помешивая, доведите до загустения. Варите ещё 3–5 минут. Снимите с плиты.
+    </div>
+    <div class="step">
+        <strong>6.</strong> Остудите массу. Желательно накрыть плёнкой «в контакт» (чтобы не образовалась корочка). Когда крем полностью остынет, постепенно добавьте размягчённое масло и взбейте миксером.
+    </div>
+
+    <h3>Сборка</h3>
+    <div class="step">
+        <strong>7.</strong> Кладите корж на блюдо, обильно смазывайте кремом. Повторяйте, пока не закончатся ингредиенты.
+    </div>
+    <div class="step">
+        <strong>8.</strong> Покройте кремом верх и бока. Обсыпьте торт крошкой.
+    </div>
+    <div class="step">
+        <strong>9.</strong> Уберите в холодильник минимум на 8 часов, а лучше — на ночь. Чем дольше торт пропитывается, тем нежнее он становится.
+    </div>
+
+    <h2>Торт в разрезе</h2>
+    <div class="cake-scene">
+        <div class="cake" id="cake">
+            <div class="layer" id="l-crumb"><span class="layer-label" style="bottom: 12px;">🧁 Посыпка из обрезков</span></div>
+            <div class="layer" id="l-top"><span class="layer-label" style="bottom: -4px;">🥮 Верхний корж</span></div>
+            <div class="layer" id="l-cream1"><span class="layer-label" style="bottom: 0px;">🍮 Заварной крем</span></div>
+            <div class="layer" id="l-crust1"><span class="layer-label" style="bottom: -4px;">🥮 Средний корж</span></div>
+            <div class="layer" id="l-cream2"><span class="layer-label" style="bottom: 0px;">🍮 Заварной крем</span></div>
+            <div class="layer" id="l-crust2"><span class="layer-label" style="bottom: -4px;">🥮 Нижний корж</span></div>
+            <div class="layer" id="l-cream3"><span class="layer-label" style="bottom: 0px;">🍮 Заварной крем</span></div>
+            <div class="layer" id="l-plate"><span class="layer-label" style="bottom: 26px;">🍽 Блюдо</span></div>
+        </div>
+        <button class="explode-btn" onclick="document.getElementById('cake').classList.toggle('exploded')">
+            Разобрать торт на слои 🍰
+        </button>
+    </div>
+
+    <h2>Готовый результат</h2>
+    <figure class="final-photo">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tort_napoleon.jpg?width=1000"
+             alt="Торт Наполеон" loading="lazy">
+        <figcaption>Торт «Наполеон» — фото с Викисклада (Wikimedia Commons), свободная лицензия.</figcaption>
+        <p class="bon-appetit">Приятного аппетита! 🍰</p>
+    </figure>
+
+    <div class="note">
+        <strong>Советы.</strong> Для теста важно, чтобы масло и вода были очень холодными — так получится слоистость. Если крем получился жидким, проверьте, достаточно ли вы его остудили перед тем, как добавлять масло. Есть и «ленивый» вариант: взять готовое замороженное слоёное тесто.
+    </div>
+
+</body>
+</html>
